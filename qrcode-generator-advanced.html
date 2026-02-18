@@ -54,7 +54,27 @@
         <details open class="border border-slate-200 rounded-xl p-3">
           <summary class="font-semibold text-sm">Body Dots</summary>
           <div class="mt-3 space-y-3">
-            <div><label class="lbl" for="dotsType">Pattern</label><select id="dotsType" class="f"><option>square</option><option>dots</option><option>rounded</option><option>extra-rounded</option><option>classy</option><option>classy-rounded</option></select></div>
+            <div>
+              <label class="lbl" for="dotsType">Pattern</label>
+              <select id="dotsType" class="f">
+                <option value="square">square</option>
+                <option value="dots">dots</option>
+                <option value="rounded">rounded</option>
+                <option value="extra-rounded">extra-rounded</option>
+                <option value="classy">classy</option>
+                <option value="classy-rounded">classy-rounded</option>
+                <option value="diamond">diamond</option>
+                <option value="star">star</option>
+                <option value="cross">cross</option>
+                <option value="hexagon">hexagon</option>
+                <option value="custom-path">custom-path</option>
+              </select>
+            </div>
+            <div id="dotsCustomWrap" class="hidden">
+              <label class="lbl" for="dotsCustomPath">Custom body path</label>
+              <textarea id="dotsCustomPath" class="f font-mono text-xs" rows="2" placeholder="M {cx} {y} L {x2} {cy} L {cx} {y2} L {x} {cy} Z"></textarea>
+              <p class="text-[11px] text-slate-500 mt-1">Placeholders: {x} {y} {w} {h} {cx} {cy} {x2} {y2} {r}</p>
+            </div>
             <div><label class="lbl" for="dotsFill">Fill</label><select id="dotsFill" class="f"><option value="solid">Solid</option><option value="gradient">Gradient</option></select></div>
             <div class="grid grid-cols-[52px_1fr] gap-2"><input id="dotsColor" type="color" value="#111827" class="f !p-1 h-11"><input id="dotsHex" class="f font-mono" maxlength="7" value="#111827"></div>
             <div id="dotsGrad" class="hidden space-y-3">
@@ -69,9 +89,49 @@
         <details open class="border border-slate-200 rounded-xl p-3">
           <summary class="font-semibold text-sm">Corners</summary>
           <div class="mt-3 space-y-3">
-            <div><label class="lbl" for="csType">Outer Corner Style</label><select id="csType" class="f"><option>square</option><option>rounded</option><option>extra-rounded</option><option>dots</option><option>dot</option><option>classy</option><option>classy-rounded</option></select></div>
+            <div>
+              <label class="lbl" for="csType">Outer Corner Style</label>
+              <select id="csType" class="f">
+                <option value="square">square</option>
+                <option value="rounded">rounded</option>
+                <option value="extra-rounded">extra-rounded</option>
+                <option value="dots">dots</option>
+                <option value="dot">dot</option>
+                <option value="classy">classy</option>
+                <option value="classy-rounded">classy-rounded</option>
+                <option value="diamond">diamond</option>
+                <option value="star">star</option>
+                <option value="cross">cross</option>
+                <option value="hexagon">hexagon</option>
+                <option value="custom-path">custom-path</option>
+              </select>
+            </div>
+            <div id="csCustomWrap" class="hidden">
+              <label class="lbl" for="csCustomPath">Custom outer corner path</label>
+              <textarea id="csCustomPath" class="f font-mono text-xs" rows="2" placeholder="M {cx} {y} L {x2} {cy} L {cx} {y2} L {x} {cy} Z"></textarea>
+            </div>
             <div class="grid grid-cols-[52px_1fr] gap-2"><input id="csColor" type="color" value="#111827" class="f !p-1 h-11"><input id="csHex" class="f font-mono" maxlength="7" value="#111827"></div>
-            <div><label class="lbl" for="cdType">Inner Corner Style</label><select id="cdType" class="f"><option>square</option><option>rounded</option><option>extra-rounded</option><option>dots</option><option>dot</option><option>classy</option><option>classy-rounded</option></select></div>
+            <div>
+              <label class="lbl" for="cdType">Inner Corner Style</label>
+              <select id="cdType" class="f">
+                <option value="square">square</option>
+                <option value="rounded">rounded</option>
+                <option value="extra-rounded">extra-rounded</option>
+                <option value="dots">dots</option>
+                <option value="dot">dot</option>
+                <option value="classy">classy</option>
+                <option value="classy-rounded">classy-rounded</option>
+                <option value="diamond">diamond</option>
+                <option value="star">star</option>
+                <option value="cross">cross</option>
+                <option value="hexagon">hexagon</option>
+                <option value="custom-path">custom-path</option>
+              </select>
+            </div>
+            <div id="cdCustomWrap" class="hidden">
+              <label class="lbl" for="cdCustomPath">Custom inner corner path</label>
+              <textarea id="cdCustomPath" class="f font-mono text-xs" rows="2" placeholder="M {cx} {y} L {x2} {cy} L {cx} {y2} L {x} {cy} Z"></textarea>
+            </div>
             <div class="grid grid-cols-[52px_1fr] gap-2"><input id="cdColor" type="color" value="#111827" class="f !p-1 h-11"><input id="cdHex" class="f font-mono" maxlength="7" value="#111827"></div>
           </div>
         </details>
@@ -138,6 +198,9 @@
   <script>
     const $=id=>document.getElementById(id);
     let logo=null,bgImg=null,timer=null;
+    const CUSTOM_TYPE="custom-path",EXTRA_TYPES=new Set(["diamond","star","cross","hexagon",CUSTOM_TYPE]);
+    const RAND_DOTS=["square","dots","rounded","extra-rounded","classy","classy-rounded","diamond","star","cross","hexagon"];
+    const RAND_CORNERS=["square","rounded","extra-rounded","dots","dot","classy","classy-rounded","diamond","star","cross","hexagon"];
     const PRE={
       clean:{dotsType:"square",dotsFill:"solid",dotsColor:"#111827",csType:"square",csColor:"#111827",cdType:"square",cdColor:"#111827",bgTransparent:false,bgFill:"solid",bgColor:"#ffffff"},
       neon:{dotsType:"dots",dotsFill:"gradient",dotsGradType:"radial",dotsRot:0,dotsS:"#14b8a6",dotsE:"#22d3ee",csType:"extra-rounded",csColor:"#0f172a",cdType:"dot",cdColor:"#06b6d4",bgTransparent:false,bgFill:"solid",bgColor:"#ecfeff"},
@@ -149,7 +212,8 @@
     function nh(v){v=v.trim().toLowerCase();return /^#[0-9a-f]{6}$/.test(v)?v:null}
     function pair(c,h){$(c).addEventListener("input",()=>{$(h).value=$(c).value.toLowerCase();u()});$(h).addEventListener("change",()=>{const x=nh($(h).value);if(!x){$(h).value=$(c).value.toLowerCase();return}$(c).value=x;$(h).value=x;u()})}
     [["dotsColor","dotsHex"],["dotsS","dotsSH"],["dotsE","dotsEH"],["csColor","csHex"],["cdColor","cdHex"],["bgColor","bgHex"],["bgS","bgSH"],["bgE","bgEH"]].forEach(x=>pair(...x));
-    function gradBox(){ $("dotsGrad").classList.toggle("hidden",$("dotsFill").value!=="gradient");$("bgGrad").classList.toggle("hidden",$("bgFill").value!=="gradient"||$("bgTransparent").checked)}
+    function customBox(){$("dotsCustomWrap").classList.toggle("hidden",$("dotsType").value!==CUSTOM_TYPE);$("csCustomWrap").classList.toggle("hidden",$("csType").value!==CUSTOM_TYPE);$("cdCustomWrap").classList.toggle("hidden",$("cdType").value!==CUSTOM_TYPE)}
+    function gradBox(){$("dotsGrad").classList.toggle("hidden",$("dotsFill").value!=="gradient");$("bgGrad").classList.toggle("hidden",$("bgFill").value!=="gradient"||$("bgTransparent").checked);customBox()}
     function g(p){return{type:$(p+"GradType").value,rotation:Number($(p+"Rot").value)*Math.PI/180,colorStops:[{offset:0,color:$(p+"S").value},{offset:1,color:$(p+"E").value}]}}
     function bo(){if($("bgTransparent").checked)return{color:"transparent"};if($("bgFill").value==="gradient")return{gradient:g("bg")};return{color:$("bgColor").value}}
     function opt(){return{
@@ -167,7 +231,27 @@
     function stat(){const n=[],m=+$("margin").value,ls=+$("logoSize").value,e=$("ecc").value;if(!$("data").value.trim())n.push("text/url is empty");if(!$("bgTransparent").checked&&$("dotsFill").value==="solid"&&$("bgFill").value==="solid"&&cr($("dotsColor").value,$("bgColor").value)<3)n.push("low contrast");if(m<4)n.push("quiet zone < 4px");if(logo&&ls>40)n.push("logo very large");if(logo&&(e==="L"||e==="M"))n.push("use Q/H ECC with logo");if($("bgTransparent").checked&&!bgImg)n.push("transparent bg needs plain surface");const s=$("status");if(!n.length){s.className="mt-4 p-3 rounded-xl ok text-sm";s.textContent="Scan safety looks good."}else{s.className="mt-4 p-3 rounded-xl warn text-sm";s.textContent="Check: "+n.join(". ")+"."}}
     function bgLayer(){const l=$("bgLayer");if(!bgImg){l.style.backgroundImage="none";return}l.style.backgroundImage=`url(${bgImg})`;l.style.opacity=String(+$("bgOpacity").value/100)}
     function labels(){$("sizeL").textContent=$("size").value+"px";$("marginL").textContent=$("margin").value+"px";$("logoSizeL").textContent=$("logoSize").value+"%";$("logoMarginL").textContent=$("logoMargin").value+"px";$("bgOpacityL").textContent=$("bgOpacity").value+"%";$("dotsRotL").textContent=$("dotsRot").value+"deg";$("bgRotL").textContent=$("bgRot").value+"deg"}
-    const qr=new QRCodeStyling(opt());qr.append($("mount"));
+    function bx(el){const t=el.tagName.toLowerCase();if(t==="rect")return{x:+el.getAttribute("x")||0,y:+el.getAttribute("y")||0,width:+el.getAttribute("width")||0,height:+el.getAttribute("height")||0};if(t==="circle"){const cx=+el.getAttribute("cx")||0,cy=+el.getAttribute("cy")||0,r=+el.getAttribute("r")||0;return{x:cx-r,y:cy-r,width:r*2,height:r*2}}try{const b=el.getBBox();if(b.width&&b.height)return{x:b.x,y:b.y,width:b.width,height:b.height}}catch(_){return null}return null}
+    function dth(n){return Number.isFinite(n)?+n.toFixed(3):0}
+    function pathPts(pts){return pts.map((p,i)=>`${i?"L":"M"} ${dth(p[0])} ${dth(p[1])}`).join(" ")+" Z"}
+    function tplPath(t,b){const v={x:b.x,y:b.y,w:b.width,h:b.height,cx:b.x+b.width/2,cy:b.y+b.height/2,x2:b.x+b.width,y2:b.y+b.height,r:Math.min(b.width,b.height)/2};return t.replace(/\{(x|y|w|h|cx|cy|x2|y2|r)\}/g,(_,k)=>String(dth(v[k])))}
+    function mk(doc,type,b,template){
+      const x=b.x,y=b.y,w=b.width,h=b.height,cx=x+w/2,cy=y+h/2,m=Math.min(w,h);
+      let d="";
+      if(type==="diamond")d=pathPts([[cx,y],[x+w,cy],[cx,y+h],[x,cy]]);
+      else if(type==="hexagon")d=pathPts([[x+.25*w,y],[x+.75*w,y],[x+w,cy],[x+.75*w,y+h],[x+.25*w,y+h],[x,cy]]);
+      else if(type==="cross"){const t=.28*m,x1=x+(w-t)/2,x2=x1+t,y1=y+(h-t)/2,y2=y1+t;d=pathPts([[x1,y],[x2,y],[x2,y1],[x+w,y1],[x+w,y2],[x2,y2],[x2,y+h],[x1,y+h],[x1,y2],[x,y2],[x,y1],[x1,y1]])}
+      else if(type==="star"){const out=m/2,inn=out*.44,p=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2===0?out:inn;p.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r])}d=pathPts(p)}
+      else if(type===CUSTOM_TYPE){if(!template.trim())return null;d=tplPath(template,b)}
+      else return null;
+      const p=doc.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",d);return p
+    }
+    function patch(svg,prefix,type,template){
+      if(!EXTRA_TYPES.has(type))return;
+      svg.querySelectorAll(`clipPath[id^="${prefix}"]`).forEach(cp=>{[...cp.children].forEach(el=>{const b=bx(el);if(!b)return;const repl=mk(el.ownerDocument,type,b,template);if(repl)cp.replaceChild(repl,el)})})
+    }
+    function ext(svg){patch(svg,"clip-path-dot-color-",$("dotsType").value,$("dotsCustomPath").value);patch(svg,"clip-path-corners-square-color-",$("csType").value,$("csCustomPath").value);patch(svg,"clip-path-corners-dot-color-",$("cdType").value,$("cdCustomPath").value)}
+    const qr=new QRCodeStyling(opt());qr.applyExtension(svg=>ext(svg));qr.append($("mount"));
     function u(){clearTimeout(timer);timer=setTimeout(()=>{gradBox();labels();bgLayer();qr.update(opt());stat()},20)}
     const rf=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=rej;r.readAsDataURL(f)});
     $("logoUpload").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;logo=await rf(f);u()});
@@ -178,8 +262,8 @@
     function setv(id,v){const e=$(id);if(!e||v===void 0)return;e.type==="checkbox"?e.checked=!!v:e.value=v;if(e.type==="color"){const h=$(id.replace("Color","Hex").replace("S","SH").replace("E","EH"));if(h)h.value=e.value}}
     document.querySelectorAll("[data-pre]").forEach(b=>b.addEventListener("click",()=>{Object.entries(PRE[b.dataset.pre]).forEach(([k,v])=>setv(k,v));u()}));
     function rh(min,max){const n=()=>Math.floor(Math.random()*(max-min+1))+min;return`#${n().toString(16).padStart(2,"0")}${n().toString(16).padStart(2,"0")}${n().toString(16).padStart(2,"0")}`}
-    $("randomize").addEventListener("click",()=>{setv("dotsType",["square","dots","rounded","extra-rounded","classy","classy-rounded"][Math.floor(Math.random()*6)]);setv("csType",["square","rounded","extra-rounded","dots","dot","classy","classy-rounded"][Math.floor(Math.random()*7)]);setv("cdType",["square","rounded","extra-rounded","dots","dot","classy","classy-rounded"][Math.floor(Math.random()*7)]);setv("dotsFill",Math.random()>.35?"gradient":"solid");setv("dotsColor",rh(0,120));setv("csColor",rh(0,120));setv("cdColor",rh(0,140));setv("dotsS",rh(0,180));setv("dotsE",rh(40,240));setv("bgFill",Math.random()>.4?"solid":"gradient");setv("bgTransparent",false);setv("bgColor",rh(220,255));setv("bgS",rh(230,255));setv("bgE",rh(215,245));setv("dotsRot",String(Math.floor(Math.random()*361)));setv("bgRot",String(Math.floor(Math.random()*361)));setv("margin",String(Math.floor(Math.random()*18)+6));setv("ecc","H");u()});
-    $("reset").addEventListener("click",()=>{logo=null;bgImg=null;$("logoUpload").value="";$("bgUpload").value="";Object.entries({data:"https://example.com",size:"520",margin:"12",ecc:"Q",shape:"square",roundSize:true,dotsType:"square",dotsFill:"solid",dotsColor:"#111827",csType:"square",csColor:"#111827",cdType:"square",cdColor:"#111827",bgTransparent:false,bgFill:"solid",bgColor:"#ffffff",logoSize:"32",logoMargin:"8",hideDots:true,bgOpacity:"100"}).forEach(([k,v])=>setv(k,v));u()});
+    $("randomize").addEventListener("click",()=>{setv("dotsType",RAND_DOTS[Math.floor(Math.random()*RAND_DOTS.length)]);setv("csType",RAND_CORNERS[Math.floor(Math.random()*RAND_CORNERS.length)]);setv("cdType",RAND_CORNERS[Math.floor(Math.random()*RAND_CORNERS.length)]);setv("dotsFill",Math.random()>.35?"gradient":"solid");setv("dotsColor",rh(0,120));setv("csColor",rh(0,120));setv("cdColor",rh(0,140));setv("dotsS",rh(0,180));setv("dotsE",rh(40,240));setv("bgFill",Math.random()>.4?"solid":"gradient");setv("bgTransparent",false);setv("bgColor",rh(220,255));setv("bgS",rh(230,255));setv("bgE",rh(215,245));setv("dotsRot",String(Math.floor(Math.random()*361)));setv("bgRot",String(Math.floor(Math.random()*361)));setv("margin",String(Math.floor(Math.random()*18)+6));setv("ecc","H");u()});
+    $("reset").addEventListener("click",()=>{logo=null;bgImg=null;$("logoUpload").value="";$("bgUpload").value="";Object.entries({data:"https://example.com",size:"520",margin:"12",ecc:"Q",shape:"square",roundSize:true,dotsType:"square",dotsCustomPath:"",dotsFill:"solid",dotsColor:"#111827",csType:"square",csCustomPath:"",csColor:"#111827",cdType:"square",cdCustomPath:"",cdColor:"#111827",bgTransparent:false,bgFill:"solid",bgColor:"#ffffff",logoSize:"32",logoMargin:"8",hideDots:true,bgOpacity:"100"}).forEach(([k,v])=>setv(k,v));u()});
     function dlb(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)}
     const li=s=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=s});
     function cover(ctx,img,w,h){const r=Math.max(w/img.width,h/img.height),dw=img.width*r,dh=img.height*r;ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh)}
@@ -189,3 +273,4 @@
   </script>
 </body>
 </html>
+
